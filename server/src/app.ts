@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { errorHandler } from './middleware/errorHandler';
+import userRoutes from './routes/user.routes';
 
 export function buildApp() {
   const app = express();
@@ -12,6 +13,8 @@ export function buildApp() {
   app.get('/', (_req, res) => {
     res.send('APP IS RUNNING!');
   });
+
+  app.use('/user', userRoutes);
 
   // NOTE: feature routers are mounted here by later tasks, always BEFORE errorHandler.
 
