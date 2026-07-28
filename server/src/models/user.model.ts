@@ -14,4 +14,12 @@ const userSchema = new Schema<IUser>({
   googleId: { type: String },
 });
 
+userSchema.set('toJSON', {
+  transform: (_doc, ret) => {
+    delete ret.password;
+    delete (ret as { __v?: number }).__v;
+    return ret;
+  },
+});
+
 export const UserModel = mongoose.model<IUser>('User', userSchema);

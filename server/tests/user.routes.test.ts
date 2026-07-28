@@ -37,6 +37,15 @@ describe('POST /user/signup', () => {
     expect(response.body.token).toBeTruthy();
   });
 
+  it('does not leak the password hash in the response', async () => {
+    const response = await request(app).post('/user/signup').send(validSignup);
+
+    expect(response.status).toBe(201);
+    expect(response.body.result).not.toHaveProperty('password');
+    expect(response.body.result._id).toBeTruthy();
+    expect(response.body.result.email).toBe('ada@example.com');
+  });
+
   it('rejects a duplicate email with 400 USER_EXISTS', async () => {
     await request(app).post('/user/signup').send(validSignup);
     const response = await request(app).post('/user/signup').send(validSignup);
@@ -63,6 +72,19 @@ describe('POST /user/signin', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.token).toBeTruthy();
+  });
+
+  it('does not leak the password hash in the response', async () => {
+    await request(app).post('/user/signup').send(validSignup);
+
+    const response = await request(app)
+      .post('/user/signin')
+      .send({ email: validSignup.email, password: validSignup.password });
+
+    expect(response.status).toBe(200);
+    expect(response.body.result).not.toHaveProperty('password');
+    expect(response.body.result._id).toBeTruthy();
+    expect(response.body.result.email).toBe(validSignup.email);
   });
 
   it('returns 400 INVALID_CREDENTIALS for the wrong password', async () => {
