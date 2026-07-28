@@ -4,14 +4,14 @@ import { env } from '../config/env';
 import { AppError } from '../errors/AppError';
 
 function parseBase64Image(dataUrl: string): { buffer: Buffer; extension: string } {
-  const match = dataUrl.match(/^data:image\/(\w+);base64,(.+)$/);
+  const match = dataUrl.match(/^data:image\/(png|jpe?g|gif|webp);base64,(.+)$/i);
 
   if (!match) {
     throw new AppError('Invalid image format', 400, 'INVALID_IMAGE');
   }
 
   const [, extension, base64Data] = match;
-  return { buffer: Buffer.from(base64Data, 'base64'), extension };
+  return { buffer: Buffer.from(base64Data, 'base64'), extension: extension.toLowerCase() };
 }
 
 export async function uploadImage(dataUrl: string): Promise<string> {

@@ -40,6 +40,12 @@ describe('uploadImage', () => {
     await expect(uploadImage('not-a-data-url')).rejects.toThrow('Invalid image format');
   });
 
+  it('throws AppError for a disallowed image extension', async () => {
+    const disallowedImage = `data:image/php;base64,${Buffer.from('fake-image-bytes').toString('base64')}`;
+
+    await expect(uploadImage(disallowedImage)).rejects.toThrow('Invalid image format');
+  });
+
   it('throws AppError when the Supabase upload call returns an error', async () => {
     uploadMock.mockResolvedValue({ error: { message: 'bucket not found' } });
 
